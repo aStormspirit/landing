@@ -16,6 +16,8 @@
 }
 
 html { scroll-behavior: smooth; }
+/* Set by the inline locale script in app/layout.tsx until the ?lang= locale is applied. */
+html.i18n-pending body { visibility: hidden; }
 
 body {
   background: #131313;

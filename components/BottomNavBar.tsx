@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import type { Locale } from "@/lib/i18n";
+import { localeHref, type Locale } from "@/lib/i18n";
 import type { SiteMessages } from "@/messages/en";
 
 const SECTIONS = ["about", "projects", "stack", "contact"] as const;
@@ -53,7 +53,7 @@ export default function BottomNavBar({ lang, messages }: BottomNavProps) {
   const [active, setActive] = useState<string>("home");
 
   const nav = [
-    { id: "home", label: messages.home, href: `/${lang}`, Icon: HomeIcon },
+    { id: "home", label: messages.home, href: localeHref(lang), Icon: HomeIcon },
     { id: "projects", label: messages.projects, href: "#projects", Icon: ProjectsIcon },
     { id: "stack", label: messages.stack, href: "#stack", Icon: StackIcon },
     { id: "contact", label: messages.contact, href: "#contact", Icon: ContactIcon },

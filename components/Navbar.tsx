@@ -1,8 +1,7 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import { useEffect, useState, type MouseEvent } from "react";
+import { localeHref, type Locale } from "@/lib/i18n";
 import type { SiteMessages } from "@/messages/en";
 
 type NavbarMessages = SiteMessages["navbar"];
@@ -15,22 +14,10 @@ type NavbarProps = {
 export default function Navbar({ lang, messages }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const [hash, setHash] = useState("");
-  const pathname = usePathname();
-
+  const home = localeHref(lang);
   const targetLocale: Locale = lang === "en" ? "ru" : "en";
   const targetLabel = targetLocale === "ru" ? "ru" : "eng";
-  const targetPath = useMemo(() => {
-    if (!pathname) {
-      return `/${targetLocale}`;
-    }
-
-    const localizedPath = pathname.replace(/^\/(en|ru)(?=\/|$)/, `/${targetLocale}`);
-    if (localizedPath === pathname) {
-      return `/${targetLocale}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
-    }
-
-    return localizedPath;
-  }, [pathname, targetLocale]);
+  const targetHref = localeHref(targetLocale);
 
   useEffect(() => {
     const updateHash = () => setHash(window.location.hash);
@@ -41,12 +28,10 @@ export default function Navbar({ lang, messages }: NavbarProps) {
 
   const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
     setOpen(false);
-    const home = `/${lang}`;
-    const current = window.location.pathname.replace(/\/$/, "") || "/";
-    if (current !== home) return;
+    if (window.location.pathname !== "/" || window.location.search !== home.slice(1)) return;
 
     event.preventDefault();
-    window.history.pushState(null, "", `${home}/`);
+    window.history.pushState(null, "", home);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -79,7 +64,7 @@ export default function Navbar({ lang, messages }: NavbarProps) {
               </svg>
             </button>
             <Link
-              href={`/${lang}`}
+              href={home}
               onClick={handleHomeClick}
               className="font-extrabold tracking-wider text-xl text-[#F5A623] hover:brightness-110 transition-all duration-200 uppercase whitespace-nowrap"
             >
@@ -101,15 +86,15 @@ export default function Navbar({ lang, messages }: NavbarProps) {
               ))}
             </div>
             <div className="hidden sm:flex items-center pl-2 pr-1 border-l border-neutral-800">
-              <Link
-                href={`${targetPath}${hash}`}
+              <a
+                href={`${targetHref}${hash}`}
                 aria-label={`${messages.languageLabel}: ${targetLocale.toUpperCase()}`}
                 title={`${messages.languageLabel}: ${targetLocale.toUpperCase()}`}
                 className="flex items-center gap-2 text-sm text-neutral-300 hover:text-white transition-colors duration-200 px-2 py-1"
               >
                 <Flag locale={targetLocale} />
                 <span className="font-medium tracking-wide uppercase">{targetLabel}</span>
-              </Link>
+              </a>
             </div>
             <a
               href="#contact"
@@ -140,14 +125,14 @@ export default function Navbar({ lang, messages }: NavbarProps) {
                 {item.label}
               </a>
             ))}
-            <Link
-              href={`${targetPath}${hash}`}
+            <a
+              href={`${targetHref}${hash}`}
               aria-label={`${messages.languageLabel}: ${targetLocale.toUpperCase()}`}
               className="sm:hidden inline-flex items-center gap-2 text-neutral-300 py-3"
             >
               <Flag locale={targetLocale} />
               <span className="uppercase tracking-wide">{targetLabel}</span>
-            </Link>
+            </a>
             <a
               href="#contact"
               onClick={() => setOpen(false)}

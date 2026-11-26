@@ -37,10 +37,29 @@ export const metadata: Metadata = {
     description,
     images: ["/og-thumb.png"],
   },
+  alternates: {
+    languages: {
+      ru: "/",
+      en: "/?lang=en",
+      "x-default": "/",
+    },
+  },
   verification: {
     yandex: "d05547df0e2ac295",
   },
 };
+
+// Runs before the page renders. Language lives in the `?lang=` query parameter (static export, so only
+// the browser can read it): redirects legacy /ru/ and /en/ URLs, sets <html lang>, adds the canonical
+// link for the current language and hides the page until LocalizedSite has applied a non-default locale.
+const localeScript = `(function(){
+var l=location,d=document.documentElement,q=new URLSearchParams(l.search),m=l.pathname.match(/^\\/(en|ru)(\\/|$)/);
+if(m){if(m[1]==="en"){q.set("lang","en")}else{q.delete("lang")}var s=q.toString();l.replace("/"+(s?"?"+s:"")+l.hash);return}
+if(l.pathname!=="/")return;
+var en=q.get("lang")==="en",c=document.createElement("link");
+c.rel="canonical";c.href="${siteUrl}/"+(en?"?lang=en":"");document.head.appendChild(c);
+if(en){d.lang="en";d.classList.add("i18n-pending");setTimeout(function(){d.classList.remove("i18n-pending")},3000)}
+})();`;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -52,11 +71,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru">
+    <html lang="ru" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var p=location.pathname;if(p==="/"||p===""){location.replace("/ru/"+location.search+location.hash)}})();`,
+            __html: localeScript,
           }}
         />
       </head>
